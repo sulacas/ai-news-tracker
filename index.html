@@ -3,51 +3,67 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI News Tracker - Ultimele Noutăți</title>
+    <title>AI News Tracker - Știri AI în Română</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f6f8; color: #333; line-height: 1.6; margin: 0; padding: 20px; }
-        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         h1 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
         .news-item { border-left: 4px solid #3498db; background: #f9f9f9; margin: 15px 0; padding: 15px; border-radius: 0 4px 4px 0; transition: transform 0.2s; }
         .news-item:hover { transform: translateX(5px); background: #f0f4f8; }
-        .news-title { font-size: 1.2em; font-weight: bold; margin-bottom: 5px; }
-        .news-title a { text-decoration: none; color: #2980b9; }
-        .news-title a:hover { text-decoration: underline; }
-        .news-date { font-size: 0.85em; color: #7f8c8d; margin-bottom: 8px; }
+        .news-title { font-size: 1.2em; font-weight: bold; margin-bottom: 5px; color: #2980b9; }
+        .news-original { font-size: 0.9em; color: #7f8c8d; font-style: italic; margin-bottom: 8px; display: block; }
+        .news-original a { color: #7f8c8d; text-decoration: none; }
+        .news-original a:hover { text-decoration: underline; }
+        .news-date { font-size: 0.85em; color: #95a5a6; margin-bottom: 8px; }
         .news-source { display: inline-block; background: #e1ecf4; color: #39739d; padding: 2px 8px; border-radius: 12px; font-size: 0.8em; font-weight: bold; }
-        #loading { text-align: center; color: #7f8c8d; font-style: italic; }
+        #loading { text-align: center; color: #7f8c8d; font-style: italic; padding: 20px; }
         .refresh-btn { background: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1em; margin-bottom: 20px; }
         .refresh-btn:hover { background: #2980b9; }
+        .badge-ro { background: #27ae60; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7em; vertical-align: middle; margin-left: 5px; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>🤖 AI News Tracker</h1>
-    <p>Ultimele noutăți din domeniul Inteligenței Artificiale, agregate în timp real.</p>
+    <h1>🤖 AI News Tracker <span style="font-size:0.6em; color:#7f8c8d;">(Tradus în Română)</span></h1>
+    <p>Ultimele noutăți din domeniul Inteligenței Artificiale, traduse automat.</p>
     
     <button class="refresh-btn" onclick="fetchNews()">🔄 Actualizează Știrile</button>
     
     <div id="news-container">
-        <div id="loading">Se încarcă noutățile...</div>
+        <div id="loading">Se încarcă și se traduc noutățile... (poate dura câteva secunde)</div>
     </div>
 </div>
 
 <script>
-    // Lista de surse RSS (Gratuite și Publice)
     const feeds = [
         { url: 'https://huggingface.co/papers/rss', name: 'Hugging Face Papers' },
         { url: 'https://arxiv.org/rss/cs.AI', name: 'arXiv AI' },
         { url: 'https://www.aitrends.com/feed/', name: 'AI Trends' }
     ];
 
+    // Funcție de traducere folosind API gratuit (MyMemory)
+    async function translateText(text) {
+        if (!text) return text;
+        try {
+            // Limităm lungimea textului pentru API-ul gratuit dacă e prea lung
+            const textToTranslate = text.length > 500 ? text.substring(0, 500) + "..." : text;
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(textToTranslate)}&langpair=en|ro`;
+            const response = await fetch(url);
+            const data = await response.json();
+            return data.responseData.translatedText;
+        } catch (error) {
+            console.error("Eroare traducere:", error);
+            return text; // Returnează textul original dacă eșuează traducerea
+        }
+    }
+
     async function fetchNews() {
         const container = document.getElementById('news-container');
-        container.innerHTML = '<div id="loading">Se preiau datele de la surse...</div>';
+        container.innerHTML = '<div id="loading">Se preiau datele și se traduce conținutul... ⏳</div>';
         
         let allItems = [];
 
-        // Funcție pentru a converti RSS în JSON (folosind un proxy gratuit rss2json)
         const fetchFeed = async (feed) => {
             try {
                 const response = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`);
@@ -67,38 +83,40 @@
             }
         };
 
-        // Preluăm datele de la toate sursele simultan
         const promises = feeds.map(feed => fetchFeed(feed));
         const results = await Promise.all(promises);
         
-        // Combinăm rezultatele
         results.forEach(items => allItems = allItems.concat(items));
-        
-        // Sortăm după dată (cele mai noi primele)
         allItems.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-        // Afișăm știrile
+        // Luăm doar primele 20 de știri pentru a nu depăși limita API-ului gratuit de traducere
+        const itemsToProcess = allItems.slice(0, 20);
+        
         container.innerHTML = '';
-        if (allItems.length === 0) {
-            container.innerHTML = '<p>Nu s-au putut încărca știrile. Încearcă din nou peste câteva minute.</p>';
+        
+        if (itemsToProcess.length === 0) {
+            container.innerHTML = '<p>Nu s-au putut încărca știrile. Încearcă din nou.</p>';
             return;
         }
 
-        allItems.forEach(item => {
+        // Procesăm traducerile
+        for (const item of itemsToProcess) {
+            const translatedTitle = await translateText(item.title);
+            
             const dateObj = new Date(item.date);
             const dateStr = dateObj.toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', hour: '2-digit', minute:'2-digit' });
             
             const itemDiv = document.createElement('div');
             itemDiv.className = 'news-item';
             itemDiv.innerHTML = `
-                <div class="news-title"><a href="${item.link}" target="_blank">${item.title}</a></div>
+                <div class="news-title">${translatedTitle} <span class="badge-ro">RO</span></div>
+                <div class="news-original">Original: <a href="${item.link}" target="_blank">${item.title}</a></div>
                 <div class="news-date">📅 ${dateStr} | <span class="news-source">${item.source}</span></div>
             `;
             container.appendChild(itemDiv);
-        });
+        }
     }
 
-    // Încarcă știrile automat la deschiderea paginii
     fetchNews();
 </script>
 
