@@ -3,73 +3,277 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI News Tracker - Știri AI în Română</title>
+    <title>AI NEXUS | Știri Viitorului</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f6f8; color: #333; line-height: 1.6; margin: 0; padding: 20px; }
-        .container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        h1 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
-        .news-item { border-left: 4px solid #3498db; background: #f9f9f9; margin: 15px 0; padding: 15px; border-radius: 0 4px 4px 0; transition: transform 0.2s; }
-        .news-item:hover { transform: translateX(5px); background: #f0f4f8; }
-        .news-title { font-size: 1.2em; font-weight: bold; margin-bottom: 5px; color: #2980b9; }
-        .news-original { font-size: 0.9em; color: #7f8c8d; font-style: italic; margin-bottom: 8px; display: block; }
-        .news-original a { color: #7f8c8d; text-decoration: none; }
-        .news-original a:hover { text-decoration: underline; }
-        .news-date { font-size: 0.85em; color: #95a5a6; margin-bottom: 8px; }
-        .news-source { display: inline-block; background: #e1ecf4; color: #39739d; padding: 2px 8px; border-radius: 12px; font-size: 0.8em; font-weight: bold; }
-        #loading { text-align: center; color: #7f8c8d; font-style: italic; padding: 20px; }
-        .refresh-btn { background: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1em; margin-bottom: 20px; }
-        .refresh-btn:hover { background: #2980b9; }
-        .badge-ro { background: #27ae60; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7em; vertical-align: middle; margin-left: 5px; }
+        :root {
+            --bg-color: #050510;
+            --card-bg: #0f0f1f;
+            --primary: #00f3ff; /* Cyan Neon */
+            --secondary: #bc13fe; /* Purple Neon */
+            --text-main: #e0e0e0;
+            --text-dim: #8b9bb4;
+            --border: 1px solid rgba(0, 243, 255, 0.2);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(188, 19, 254, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 243, 255, 0.1) 0%, transparent 20%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 20px;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3em;
+            margin: 0;
+            background: linear-gradient(90deg, var(--primary), #ffffff, var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            font-size: 1.2em;
+            margin-top: 10px;
+            letter-spacing: 2px;
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .refresh-btn {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 12px 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1em;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        .refresh-btn:hover {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.6);
+            transform: scale(1.05);
+        }
+
+        #news-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .news-card {
+            background: rgba(15, 15, 31, 0.8);
+            border: var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .news-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(188, 19, 254, 0.2);
+            border-color: var(--secondary);
+        }
+
+        .news-source {
+            font-size: 0.8em;
+            color: var(--secondary);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .news-date {
+            font-size: 0.75em;
+            color: var(--text-dim);
+            background: rgba(255,255,255,0.05);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .news-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            color: #fff;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .news-title:hover {
+            color: var(--primary);
+            text-shadow: 0 0 8px rgba(0, 243, 255, 0.4);
+        }
+
+        .news-original {
+            font-size: 0.85em;
+            color: var(--text-dim);
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-style: italic;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .news-original a {
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .news-original a:hover { color: var(--primary); }
+
+        .badge-ro {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: #000;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7em;
+            font-weight: bold;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        #loading {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--primary);
+            font-size: 1.5em;
+            padding: 50px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; text-shadow: 0 0 5px var(--primary); }
+            50% { opacity: 1; text-shadow: 0 0 20px var(--primary); }
+            100% { opacity: 0.5; text-shadow: 0 0 5px var(--primary); }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 { font-size: 2em; }
+            #news-container { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>🤖 AI News Tracker <span style="font-size:0.6em; color:#7f8c8d;">(Tradus în Română)</span></h1>
-    <p>Ultimele noutăți din domeniul Inteligenței Artificiale, traduse automat.</p>
-    
-    <button class="refresh-btn" onclick="fetchNews()">🔄 Actualizează Știrile</button>
+    <header>
+        <h1>AI NEXUS</h1>
+        <div class="subtitle">GLOBAL INTELLIGENCE FEED // RO-TRANSLATED</div>
+    </header>
+
+    <div class="controls">
+        <button class="refresh-btn" onclick="fetchNews()">⚡ Reîncarcă Datele</button>
+    </div>
     
     <div id="news-container">
-        <div id="loading">Se încarcă și se traduc noutățile... (poate dura câteva secunde)</div>
+        <div id="loading">INITIALIZING SYSTEM... <br><span style="font-size:0.5em; color:var(--text-dim)">Se preiau și se traduc datele din rețea...</span></div>
     </div>
 </div>
 
 <script>
+    // SURSE NOUĂ ȘI ROBUSTE (Fără aitrends)
     const feeds = [
-        { url: 'https://huggingface.co/papers/rss', name: 'Hugging Face Papers' },
+        { url: 'https://huggingface.co/papers/rss', name: 'Hugging Face' },
         { url: 'https://arxiv.org/rss/cs.AI', name: 'arXiv AI' },
-        { url: 'https://www.aitrends.com/feed/', name: 'AI Trends' }
+        { url: 'https://techcrunch.com/category/artificial-intelligence/feed/', name: 'TechCrunch AI' },
+        { url: 'https://www.theverge.com/rss/ai/index.xml', name: 'The Verge AI' },
+        { url: 'https://www.technologyreview.com/feed/', name: 'MIT Tech Review' },
+        { url: 'https://venturebeat.com/category/ai/feed/', name: 'VentureBeat AI' },
+        { url: 'https://www.wired.com/feed/category/artificial-intelligence/latest/rss', name: 'Wired AI' }
     ];
 
-    // Funcție de traducere folosind API gratuit (MyMemory)
     async function translateText(text) {
         if (!text) return text;
+        // Optimizare: nu traducem dacă e prea scurt sau conține deja română
+        if (text.length < 5) return text;
+        
         try {
-            // Limităm lungimea textului pentru API-ul gratuit dacă e prea lung
-            const textToTranslate = text.length > 500 ? text.substring(0, 500) + "..." : text;
-            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(textToTranslate)}&langpair=en|ro`;
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|ro`;
             const response = await fetch(url);
             const data = await response.json();
-            return data.responseData.translatedText;
+            if(data.responseData && data.responseData.translatedText) {
+                return data.responseData.translatedText;
+            }
+            return text;
         } catch (error) {
-            console.error("Eroare traducere:", error);
-            return text; // Returnează textul original dacă eșuează traducerea
+            return text; 
         }
     }
 
     async function fetchNews() {
         const container = document.getElementById('news-container');
-        container.innerHTML = '<div id="loading">Se preiau datele și se traduce conținutul... ⏳</div>';
+        container.innerHTML = '<div id="loading">⚡ SE CONECTEAZĂ LA NODURI... <br><span style="font-size:0.5em">Traducere în timp real activă...</span></div>';
         
         let allItems = [];
 
         const fetchFeed = async (feed) => {
             try {
+                // Folosim rss2json pentru a converti XML în JSON
                 const response = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`);
                 const data = await response.json();
                 if (data.status === 'ok') {
-                    return data.items.map(item => ({
+                    return data.items.slice(0, 10).map(item => ({ // Luăm max 10 de la fiecare sursă
                         title: item.title,
                         link: item.link,
                         date: item.pubDate,
@@ -78,7 +282,7 @@
                 }
                 return [];
             } catch (error) {
-                console.error(`Eroare la ${feed.name}:`, error);
+                console.warn(`Sursă indisponibilă: ${feed.name}`);
                 return [];
             }
         };
@@ -87,36 +291,49 @@
         const results = await Promise.all(promises);
         
         results.forEach(items => allItems = allItems.concat(items));
+        
+        // Sortare cronologică strictă
         allItems.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-        // Luăm doar primele 20 de știri pentru a nu depăși limita API-ului gratuit de traducere
-        const itemsToProcess = allItems.slice(0, 20);
+        // Limităm la 30 de știri totale pentru viteza de traducere
+        const itemsToProcess = allItems.slice(0, 30);
         
         container.innerHTML = '';
         
         if (itemsToProcess.length === 0) {
-            container.innerHTML = '<p>Nu s-au putut încărca știrile. Încearcă din nou.</p>';
+            container.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color: #ff4444;">EROARE SISTEM: Nu s-au putut prelua date. Încearcă peste 1 minut.</div>';
             return;
         }
 
-        // Procesăm traducerile
+        // Buclă de procesare cu traducere
         for (const item of itemsToProcess) {
+            // Traducem titlul
             const translatedTitle = await translateText(item.title);
             
             const dateObj = new Date(item.date);
             const dateStr = dateObj.toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', hour: '2-digit', minute:'2-digit' });
             
-            const itemDiv = document.createElement('div');
-            itemDiv.className = 'news-item';
-            itemDiv.innerHTML = `
-                <div class="news-title">${translatedTitle} <span class="badge-ro">RO</span></div>
-                <div class="news-original">Original: <a href="${item.link}" target="_blank">${item.title}</a></div>
-                <div class="news-date">📅 ${dateStr} | <span class="news-source">${item.source}</span></div>
+            const card = document.createElement('div');
+            card.className = 'news-card';
+            card.innerHTML = `
+                <div>
+                    <div class="news-source">
+                        ${item.source}
+                        <span class="news-date">${dateStr}</span>
+                    </div>
+                    <a href="${item.link}" target="_blank" class="news-title">
+                        ${translatedTitle} <span class="badge-ro">RO</span>
+                    </a>
+                </div>
+                <div class="news-original">
+                    Original: <a href="${item.link}" target="_blank">${item.title}</a>
+                </div>
             `;
-            container.appendChild(itemDiv);
+            container.appendChild(card);
         }
     }
 
+    // Start automat
     fetchNews();
 </script>
 
