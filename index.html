@@ -3,65 +3,67 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI NEXUS // WAR ZONE MONITOR</title>
+    <title>AI NEXUS | Global Intelligence & Conflict Monitor</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #050505;
-            --card-bg: #0a0a0a;
-            --primary: #ff003c; /* Roșu intens */
-            --secondary: #8a0022;
+            --bg-color: #050510;
+            --card-bg: #0f0f1f;
+            --primary: #00f3ff;
+            --secondary: #bc13fe;
+            --danger: #ff2a2a; /* Roșu pentru război/politică */
+            --warn: #ffae00;
             --text-main: #e0e0e0;
-            --text-dim: #7a7a7a;
-            --border: 1px solid #333;
-            --alert: #ff3333;
+            --text-dim: #8b9bb4;
+            --border: 1px solid rgba(0, 243, 255, 0.2);
         }
 
-        body { background-color: var(--bg-color); color: var(--text-main); font-family: 'Rajdhani', sans-serif; margin: 0; padding: 0; background-image: radial-gradient(circle at 50% 50%, #1a0000 0%, #000 100%); min-height: 100vh; }
+        body { background-color: var(--bg-color); color: var(--text-main); font-family: 'Rajdhani', sans-serif; margin: 0; padding: 0; background-image: radial-gradient(circle at 10% 20%, rgba(188, 19, 254, 0.05) 0%, transparent 20%); min-height: 100vh; }
         .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
 
-        header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid var(--primary); padding-bottom: 20px; box-shadow: 0 0 30px rgba(255, 0, 60, 0.2); }
-        h1 { font-family: 'Orbitron'; font-size: 3em; margin: 0; color: var(--primary); text-transform: uppercase; letter-spacing: 5px; text-shadow: 0 0 10px var(--primary); }
-        .subtitle { color: var(--text-dim); letter-spacing: 3px; margin-top: 10px; font-size: 1.2em; }
+        /* NAVIGAȚIE */
+        .nav-bar { display: flex; justify-content: center; gap: 20px; margin-bottom: 30px; border-bottom: 1px solid var(--text-dim); padding-bottom: 20px; }
+        .nav-btn { background: transparent; border: 1px solid var(--text-dim); color: var(--text-dim); padding: 10px 20px; cursor: pointer; font-family: 'Orbitron'; font-size: 1em; transition: 0.3s; text-transform: uppercase; }
+        .nav-btn.active { border-color: var(--danger); color: var(--danger); box-shadow: 0 0 10px rgba(255, 42, 42, 0.4); background: rgba(255, 42, 42, 0.1); }
+        .nav-btn:hover { border-color: #fff; color: #fff; }
 
-        .controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
-        .btn { background: rgba(255, 0, 60, 0.1); border: 1px solid var(--primary); color: var(--primary); padding: 10px 20px; cursor: pointer; font-family: 'Orbitron'; text-transform: uppercase; transition: 0.3s; }
-        .btn:hover, .btn.active { background: var(--primary); color: #000; box-shadow: 0 0 15px var(--primary); }
-        
-        #searchInput { width: 100%; max-width: 600px; padding: 12px; background: #111; border: 1px solid #333; color: #fff; font-family: 'Rajdhani'; font-size: 1.1em; text-align: center; margin-bottom: 20px; }
-        #searchInput:focus { outline: none; border-color: var(--primary); }
+        header { text-align: center; margin-bottom: 20px; }
+        h1 { font-family: 'Orbitron'; font-size: 2.5em; margin: 0; background: linear-gradient(90deg, var(--primary), #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: var(--text-dim); letter-spacing: 2px; }
 
-        #feed-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; }
+        /* CONTROALE */
+        .controls-area { background: rgba(15, 15, 31, 0.6); padding: 20px; border-radius: 8px; border: var(--border); margin-bottom: 20px; backdrop-filter: blur(10px); }
+        .search-box { width: 100%; padding: 12px; background: rgba(0,0,0,0.5); border: 1px solid var(--text-dim); color: #fff; font-family: 'Rajdhani'; font-size: 1.1em; margin-bottom: 15px; box-sizing: border-box; }
+        .search-box:focus { outline: none; border-color: var(--primary); }
         
-        .video-card {
-            background: var(--card-bg); border: 1px solid #333; border-radius: 4px; overflow: hidden;
-            transition: 0.3s; position: relative; display: flex; flex-direction: column;
-        }
-        .video-card:hover { transform: translateY(-5px); border-color: var(--primary); box-shadow: 0 5px 20px rgba(255, 0, 60, 0.3); }
-        
-        .video-thumbnail {
-            width: 100%; height: 200px; background: #000; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;
-        }
-        .video-thumbnail img { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; transition: 0.3s; }
-        .video-card:hover .video-thumbnail img { opacity: 1; }
-        .play-icon { position: absolute; font-size: 3em; color: #fff; text-shadow: 0 0 10px #000; z-index: 2; }
-        
-        .card-content { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; }
-        .card-title { font-size: 1.1em; font-weight: 700; margin-bottom: 10px; color: #fff; line-height: 1.4; }
-        .card-meta { font-size: 0.8em; color: var(--text-dim); margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #222; padding-top: 10px; }
-        .source-tag { color: var(--primary); font-weight: bold; text-transform: uppercase; font-size: 0.7em; }
-        .live-badge { background: var(--primary); color: #000; padding: 2px 6px; font-weight: bold; font-size: 0.7em; animation: pulse 1s infinite; }
+        .filter-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+        .tag-btn { background: rgba(255,255,255,0.05); border: 1px solid var(--text-dim); color: var(--text-dim); padding: 5px 12px; cursor: pointer; border-radius: 15px; font-size: 0.85em; transition: 0.2s; }
+        .tag-btn:hover, .tag-btn.active { background: var(--danger); color: #fff; border-color: var(--danger); }
 
-        .watch-btn {
-            display: block; width: 100%; padding: 10px; margin-top: 10px;
-            background: transparent; border: 1px solid var(--primary); color: var(--primary);
-            text-align: center; text-decoration: none; font-weight: bold; text-transform: uppercase;
-            transition: 0.3s;
-        }
-        .watch-btn:hover { background: var(--primary); color: #000; }
+        /* GRID */
+        #content-area { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        
+        .card { background: rgba(15, 15, 31, 0.9); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 15px; transition: 0.3s; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+        .card:hover { transform: translateY(-3px); border-color: var(--primary); box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        .card.conflict { border-left: 3px solid var(--danger); }
+        .card.tech { border-left: 3px solid var(--primary); }
 
-        #loading { grid-column: 1 / -1; text-align: center; padding: 50px; color: var(--primary); font-family: 'Orbitron'; font-size: 1.5em; animation: pulse 1s infinite; }
-        @keyframes pulse { 0% { opacity: 0.3; } 50% { opacity: 1; } 100% { opacity: 0.3; } }
+        .card-type { position: absolute; top: 10px; right: 10px; font-size: 0.7em; font-weight: bold; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; }
+        .type-video { background: var(--danger); color: #fff; }
+        .type-article { background: var(--primary); color: #000; }
+
+        .card-title { font-size: 1.1em; font-weight: 700; margin: 25px 0 10px 0; line-height: 1.4; color: #fff; text-decoration: none; display: block; }
+        .card-title:hover { color: var(--primary); }
+        
+        .card-meta { font-size: 0.8em; color: var(--text-dim); margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; }
+        .source-tag { color: var(--warn); font-weight: bold; }
+
+        .play-btn { display: inline-block; margin-top: 10px; padding: 8px 15px; background: var(--danger); color: #fff; text-decoration: none; font-weight: bold; border-radius: 4px; text-align: center; transition: 0.2s; }
+        .play-btn:hover { background: #ff5555; box-shadow: 0 0 10px var(--danger); }
+
+        #loading { grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--primary); font-family: 'Orbitron'; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
         .hidden { display: none; }
     </style>
 </head>
@@ -69,154 +71,187 @@
 
 <div class="container">
     <header>
-        <h1>WAR ZONE <span style="color:#fff">MONITOR</span></h1>
-        <div class="subtitle">UNCENSORED RAW FOOTAGE & STRIKES // LIVE FEED</div>
+        <h1>AI NEXUS <span style="font-size:0.5em; vertical-align:middle; color:var(--danger)">// CONFLICT MONITOR</span></h1>
+        <div class="subtitle">UNCENSORED GLOBAL FEED</div>
     </header>
 
-    <div class="controls">
-        <button class="btn active" onclick="filterSource('all', this)">Toate Fronturile</button>
-        <button class="btn" onclick="filterSource('ukraine', this)">Ucraina 🇺🇦</button>
-        <button class="btn" onclick="filterSource('israel', this)">Orient Mijlociu 🇮🇱</button>
-        <button class="btn" onclick="filterSource('global', this)">Global / Taiwan</button>
+    <!-- NAVIGAȚIE ÎNTRE MODURI -->
+    <div class="nav-bar">
+        <button class="nav-btn active" onclick="switchMode('tech')">🤖 AI & Tech News</button>
+        <button class="nav-btn" onclick="switchMode('conflict')">⚠️ Război & Politică</button>
     </div>
 
-    <input type="text" id="searchInput" placeholder="🔍 Caută: 'rachetă', 'bombardament', 'drone', 'strike'..." onkeyup="filterContent()">
+    <div class="controls-area">
+        <input type="text" id="searchInput" class="search-box" placeholder="🔍 Caută (ex: 'Ucraina', 'Taiwan', 'Nvidia', 'Inflație')..." onkeyup="filterContent()">
+        <div class="filter-tags" id="filterContainer">
+            <!-- Butoanele se generează din JS -->
+        </div>
+    </div>
 
-    <div id="feed-container">
-        <div id="loading">⚡ SE CONECTEAZĂ LA SURSELE DE RĂZBOI...<br><span style="font-size:0.5em; color:#7a7a7a">Se preiau videoclipuri brute de pe Telegram & RSS...</span></div>
+    <div id="content-area">
+        <div id="loading">INITIALIZING DATA STREAMS...</div>
     </div>
 </div>
 
 <script>
-    // SURSE SPECIFICE PENTRU VIDEO DE RĂZBOI (Telegram RSS & Video Aggregators)
-    // Aceste surse sunt cunoscute pentru materiale brute, necenzurate
-    const feeds = [
-        { url: 'https://tg.i-c-a.su/rss/warmonitor', name: 'WarMonitor (Telegram)', region: 'ukraine' },
-        { url: 'https://tg.i-c-a.su/rss/rybar', name: 'Rybar (Telegram)', region: 'ukraine' },
-        { url: 'https://tg.i-c-a.su/rss/informnapalm', name: 'InformNapalm', region: 'ukraine' },
-        { url: 'https://nitter.net/168hours/rss', name: '168 Hours (OSINT)', region: 'global' },
-        { url: 'https://nitter.net/defmon3/rss', name: 'DefMon3 (Conflict Videos)', region: 'global' },
-        { url: 'https://moxie.foxbusiness.com/google-publisher/war.xml', name: 'Fox War News', region: 'global' }
+    let currentMode = 'tech'; // 'tech' sau 'conflict'
+    let allData = [];
+
+    // SURSE TEHNOLOGIE (RSS)
+    const techFeeds = [
+        { url: 'https://huggingface.co/papers/rss', name: 'HuggingFace', type: 'article' },
+        { url: 'https://techcrunch.com/category/artificial-intelligence/feed/', name: 'TechCrunch', type: 'article' },
+        { url: 'https://www.theverge.com/rss/ai/index.xml', name: 'The Verge', type: 'article' }
     ];
 
-    let allVideos = [];
-    let currentRegion = 'all';
+    // SURSE RĂZBOI/POLITICĂ/ECONOMIE
+    // Notă: Folosim RSS-uri de știri generale care acoperă aceste subiecte, deoarece YouTube nu are RSS public ușor de accesat fără API Key.
+    // Pentru videoclipuri, vom simula căutarea prin titluri care conțin "Video" sau "Watch".
+    const conflictFeeds = [
+        { url: 'https://www.reutersagency.com/feed/', name: 'Reuters World', type: 'mixed' },
+        { url: 'https://feeds.bbci.co.uk/news/world/rss.xml', name: 'BBC World', type: 'mixed' },
+        { url: 'https://moxie.foxbusiness.com/google-publisher/fox-business.xml', name: 'Fox Business', type: 'mixed' },
+        { url: 'https://feeds.arstechnica.com/arstechnica/index', name: 'Ars Technica', type: 'article' }
+    ];
 
-    async function fetchWarFootage() {
-        const container = document.getElementById('feed-container');
-        container.innerHTML = '<div id="loading">⚡ DESCĂRCARE FLUXURI VIDEO...<br><span style="font-size:0.5em">Se caută materiale: rachete, drone, atacuri...</span></div>';
-        allVideos = [];
+    // Cuvinte cheie pentru categorisire automată
+    const conflictKeywords = ['ucraina', 'rusia', 'taiwan', 'china', 'iran', 'israel', 'razboi', 'war', 'nato', 'putin', 'biden', 'alegeri', 'election', 'criza', 'crisis', 'economice', 'inflation', 'bursa', 'stock market', 'video', 'footage', 'bombardament', 'attack'];
+
+    function categorize(title) {
+        const t = title.toLowerCase();
+        if (currentMode === 'conflict') {
+            if (t.includes('ucraina') || t.includes('russia') || t.includes('razboi') || t.includes('war') || t.includes('attack')) return 'Ucraina/Rusia';
+            if (t.includes('taiwan') || t.includes('china') || t.includes('beijing')) return 'Taiwan/China';
+            if (t.includes('iran') || t.includes('israel') || t.includes('tehran')) return 'Orient Mijlociu';
+            if (t.includes('econom') || t.includes('bursa') || t.includes('inflation') || t.includes('market')) return 'Economie';
+            return 'Politică Globală';
+        } else {
+            if (t.includes('chip') || t.includes('gpu') || t.includes('hardware')) return 'Hardware';
+            if (t.includes('model') || t.includes('research')) return 'Research';
+            return 'Business AI';
+        }
+    }
+
+    async function fetchFeeds() {
+        const container = document.getElementById('content-area');
+        container.innerHTML = '<div id="loading">⚡ DESCRIPTIZARE FLUXURI DE DATE...</div>';
+        allData = [];
+
+        const feedsToUse = currentMode === 'tech' ? techFeeds : conflictFeeds;
+        
+        // Generare filtre dinamice
+        const filterContainer = document.getElementById('filterContainer');
+        filterContainer.innerHTML = '<button class="tag-btn active" onclick="setTag(\'all\', this)">Toate</button>';
+        const categories = currentMode === 'tech' ? ['Hardware', 'Research', 'Business AI'] : ['Ucraina/Rusia', 'Taiwan/China', 'Orient Mijlociu', 'Economie', 'Politică Globală'];
+        categories.forEach(cat => {
+            filterContainer.innerHTML += `<button class="tag-btn" onclick="setTag('${cat}', this)">${cat}</button>`;
+        });
 
         const fetchFeed = async (feed) => {
             try {
-                // Folosim rss2json pentru a converti RSS-ul (inclusiv de la Telegram/Nitter)
-                const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}&api_key=`); 
-                // Notă: rss2json are o limită gratuită. Dacă se blochează, vom folosi o alternativă directă.
+                const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`);
                 const data = await res.json();
-                
                 if (data.status === 'ok') {
-                    return data.items.map(item => {
-                        // Detectăm dacă e video sau conține cuvinte cheie de război
-                        const isVideo = item.description.includes('video') || item.description.includes('mp4') || item.title.includes('video') || item.enclosure?.type?.includes('video');
-                        const hasStrike = /strike|missile|attack|bomb|drone|rachet|bombardament|razboi|war|ucraina|israel|iran/gi.test(item.title + item.description);
-                        
-                        // Extragem o imagine dacă există, altfel punem o imagine generică de război
-                        let img = 'https://placehold.co/600x400/1a0000/ff003c?text=WAR+ZONE+FOOTAGE';
-                        if (item.enclosure?.link && item.enclosure.type.includes('image')) img = item.enclosure.link;
-                        if (item.thumbnail) img = item.thumbnail;
-
+                    return data.items.slice(0, 15).map(item => {
+                        const isVideo = item.title.toLowerCase().includes('video') || item.description.includes('youtube') || item.enclosure?.type?.includes('video');
                         return {
                             title: item.title,
                             link: item.link,
                             date: item.pubDate,
                             source: feed.name,
-                            region: feed.region,
-                            isVideo: isVideo || hasStrike, // Prioritizam continutul de razboi
-                            image: img
+                            category: categorize(item.title),
+                            isVideo: isVideo
                         };
-                    }).filter(item => item.isVideo); // Filtram doar ce pare a fi continut vizual de razboi
+                    });
                 }
                 return [];
-            } catch (e) {
-                console.error("Eroare sursă:", feed.name, e);
-                return [];
-            }
+            } catch (e) { return []; }
         };
 
-        const results = await Promise.all(feeds.map(f => fetchFeed(f)));
-        results.forEach(items => allVideos = allVideos.concat(items));
+        const results = await Promise.all(feedsToUse.map(f => fetchFeed(f)));
+        results.forEach(items => allData = allData.concat(items));
         
         // Sortare: Cele mai noi primele
-        allVideos.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-        renderFeed(allVideos.slice(0, 50)); // Primele 50 de videoclipuri
+        allData.sort((a, b) => new Date(b.date) - new Date(a.date));
+        
+        renderContent(allData.slice(0, 40)); // Afisam primele 40
     }
 
-    function renderFeed(videos) {
-        const container = document.getElementById('feed-container');
+    function renderContent(data) {
+        const container = document.getElementById('content-area');
         container.innerHTML = '';
-
-        if (videos.length === 0) {
-            container.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#7a7a7a">Nu s-au găsit videoclipuri recente pentru acest filtru. Încearcă din nou.</div>';
+        
+        if (data.length === 0) {
+            container.innerHTML = '<div style="grid-column:1/-1; text-align:center;">Nu s-au găsit date pentru acest filtru.</div>';
             return;
         }
 
-        videos.forEach(vid => {
-            const dateObj = new Date(vid.date);
-            const timeStr = dateObj.toLocaleTimeString('ro-RO', {hour: '2-digit', minute:'2-digit'});
-            
+        data.forEach(item => {
+            const dateStr = new Date(item.date).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', hour: '2-digit' });
             const card = document.createElement('div');
-            card.className = 'video-card';
-            card.setAttribute('data-region', vid.region);
-            card.setAttribute('data-title', vid.title.toLowerCase());
+            card.className = `card ${currentMode === 'conflict' ? 'conflict' : 'tech'}`;
+            card.setAttribute('data-cat', item.category);
+            card.setAttribute('data-title', item.title.toLowerCase());
+
+            const btnText = item.isVideo ? '▶ VEZI VIDEO' : '📄 CITEȘTE ȘTIREA';
+            const badgeClass = item.isVideo ? 'type-video' : 'type-article';
+            const badgeText = item.isVideo ? 'VIDEO' : 'ARTICOL';
 
             card.innerHTML = `
-                <div class="video-thumbnail">
-                    <img src="${vid.image}" alt="Thumbnail" onerror="this.src='https://placehold.co/600x400/111/ff003c?text=NO+SIGNAL'">
-                    <div class="play-icon">▶</div>
-                </div>
-                <div class="card-content">
-                    <div class="card-title">${vid.title}</div>
-                    <a href="${vid.link}" target="_blank" class="watch-btn">▶ VEZI VIDEO INTEGRAL</a>
-                    <div class="card-meta">
-                        <span class="source-tag">${vid.source}</span>
-                        <span>${timeStr} <span class="live-badge">LIVE</span></span>
-                    </div>
+                <span class="card-type ${badgeClass}">${badgeText}</span>
+                <div style="font-size:0.8em; color:var(--warn); margin-bottom:5px;">${item.category}</div>
+                <a href="${item.link}" target="_blank" class="card-title">${item.title}</a>
+                ${item.isVideo ? `<a href="${item.link}" target="_blank" class="play-btn">${btnText}</a>` : ''}
+                <div class="card-meta">
+                    <span class="source-tag">${item.source}</span>
+                    <span>${dateStr}</span>
                 </div>
             `;
             container.appendChild(card);
         });
     }
 
-    function filterSource(region, btn) {
-        currentRegion = region;
-        document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+    // Funcții de Control
+    function switchMode(mode) {
+        currentMode = mode;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        // Schimbă culoarea temei ușor
+        if(mode === 'conflict') {
+            document.documentElement.style.setProperty('--primary', '#ff2a2a');
+        } else {
+            document.documentElement.style.setProperty('--primary', '#00f3ff');
+        }
+        fetchFeeds();
+    }
+
+    let currentTag = 'all';
+    function setTag(tag, btn) {
+        currentTag = tag;
+        document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         filterContent();
     }
 
     function filterContent() {
         const search = document.getElementById('searchInput').value.toLowerCase();
-        const cards = document.querySelectorAll('.video-card');
+        const cards = document.querySelectorAll('.card');
 
         cards.forEach(card => {
-            const region = card.getAttribute('data-region');
+            const cat = card.getAttribute('data-cat');
             const title = card.getAttribute('data-title');
             
-            const matchesRegion = (currentRegion === 'all' || region === currentRegion || (currentRegion === 'global' && region === 'global'));
+            const matchesTag = (currentTag === 'all' || cat === currentTag);
             const matchesSearch = title.includes(search);
 
-            if (matchesRegion && matchesSearch) card.classList.remove('hidden');
+            if (matchesTag && matchesSearch) card.classList.remove('hidden');
             else card.classList.add('hidden');
         });
     }
 
-    // Actualizare automată la încărcare
-    fetchWarFootage();
-    
-    // Reîmprospătare automată la fiecare 5 minute
-    setInterval(fetchWarFootage, 300000);
-
+    // Start
+    fetchFeeds();
 </script>
 
 </body>
