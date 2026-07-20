@@ -3,160 +3,328 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI News Tracker</title>
+    <title>AI NEXUS | Panou de Control Inteligență</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f4f9; color: #333; }
-        header { background-color: #2c3e50; color: white; padding: 20px; text-align: center; }
-        nav { display: flex; justify-content: center; background-color: #34495e; padding: 10px; flex-wrap: wrap; }
-        nav button { background: none; border: none; color: white; padding: 14px 20px; cursor: pointer; font-size: 16px; transition: 0.3s; }
-        nav button:hover, nav button.active { background-color: #1abc9c; border-radius: 4px; }
-        .container { max-width: 1200px; margin: 20px auto; padding: 20px; background: white; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-radius: 8px; }
-        .tab-content { display: none; animation: fadeEffect 0.5s; }
-        .tab-content.active { display: block; }
-        @keyframes fadeEffect { from {opacity: 0;} to {opacity: 1;} }
-        h1, h2 { color: #2c3e50; }
-        .news-item { border-bottom: 1px solid #eee; padding: 15px 0; }
-        .news-item:last-child { border-bottom: none; }
-        .news-item h3 { margin: 0 0 10px; color: #2980b9; }
-        .news-item p { margin: 0; color: #555; line-height: 1.6; }
-        .news-item a { color: #1abc9c; text-decoration: none; font-weight: bold; }
-        .news-item a:hover { text-decoration: underline; }
-        .loading { text-align: center; padding: 20px; color: #7f8c8d; }
+        :root {
+            --bg-color: #050510;
+            --card-bg: #0f0f1f;
+            --primary: #00f3ff;
+            --secondary: #bc13fe;
+            --accent: #00ff9d;
+            --text-main: #e0e0e0;
+            --text-dim: #8b9bb4;
+            --border: 1px solid rgba(0, 243, 255, 0.2);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-image: radial-gradient(circle at 10% 20%, rgba(188, 19, 254, 0.08) 0%, transparent 20%), radial-gradient(circle at 90% 80%, rgba(0, 243, 255, 0.08) 0%, transparent 20%);
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+
+        header {
+            text-align: center; margin-bottom: 30px;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 20px;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.15);
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif; font-size: 3em; margin: 0;
+            background: linear-gradient(90deg, var(--primary), #ffffff, var(--secondary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-transform: uppercase; letter-spacing: 4px;
+        }
+
+        .subtitle { color: var(--text-dim); font-size: 1.2em; margin-top: 10px; letter-spacing: 2px; }
+
+        /* CONTROALE ȘI FILTRE */
+        .controls-area {
+            background: rgba(15, 15, 31, 0.6);
+            padding: 20px;
+            border-radius: 8px;
+            border: var(--border);
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--text-dim);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1em;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+        .search-box:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: 1px solid var(--text-dim);
+            color: var(--text-dim);
+            padding: 8px 16px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8em;
+            border-radius: 20px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            border-color: var(--primary);
+            color: #000;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .refresh-btn {
+            background: transparent; color: var(--accent);
+            border: 2px solid var(--accent);
+            padding: 10px 25px; font-family: 'Orbitron', sans-serif;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 2px;
+            border-radius: 4px; transition: 0.3s; float: right;
+        }
+        .refresh-btn:hover { background: var(--accent); color: #000; box-shadow: 0 0 15px var(--accent); }
+
+        /* GRID ȘTIRI */
+        #news-container {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px;
+        }
+
+        .news-card {
+            background: rgba(15, 15, 31, 0.8); border: var(--border);
+            border-radius: 8px; padding: 20px; transition: all 0.3s;
+            position: relative; overflow: hidden; display: flex; flex-direction: column;
+        }
+        .news-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+        }
+        .news-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.6); border-color: var(--secondary); }
+        .news-card.hidden { display: none; }
+
+        .news-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
         
-        /* Stiluri noi pentru Tab-ul OSINT */
-        .osint-warning { background: #ffebee; color: #c62828; padding: 15px; border-radius: 5px; margin-bottom: 20px; border-left: 5px solid #c62828; font-weight: bold; }
-        .osint-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
-        .osint-col { background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #ddd; }
-        .osint-btn { display: block; width: 100%; padding: 12px; margin-bottom: 8px; border: none; border-radius: 4px; color: white; text-align: left; cursor: pointer; text-decoration: none; box-sizing: border-box; }
-        .btn-tg { background-color: #0088cc; }
-        .btn-map-ua { background-color: #d32f2f; }
-        .btn-map-isw { background-color: #388e3c; }
-        .btn-x { background-color: #000; text-align: center; }
-        .osint-col h4 { margin-top: 20px; margin-bottom: 10px; font-size: 1.1em; }
+        .news-source { font-size: 0.8em; color: var(--secondary); font-weight: bold; text-transform: uppercase; }
+        .news-date { font-size: 0.75em; color: var(--text-dim); background: rgba(255,255,255,0.05); padding: 2px 6px; border-radius: 4px; }
+
+        .category-badge {
+            display: inline-block; font-size: 0.7em; padding: 3px 8px;
+            border-radius: 4px; font-weight: bold; text-transform: uppercase;
+            margin-bottom: 8px; letter-spacing: 1px;
+        }
+        .cat-research { background: rgba(188, 19, 254, 0.2); color: #d896ff; border: 1px solid #d896ff; }
+        .cat-business { background: rgba(0, 243, 255, 0.2); color: #00f3ff; border: 1px solid #00f3ff; }
+        .cat-hardware { background: rgba(255, 166, 0, 0.2); color: #ffa600; border: 1px solid #ffa600; }
+        .cat-security { background: rgba(255, 68, 68, 0.2); color: #ff4444; border: 1px solid #ff4444; }
+        .cat-general { background: rgba(139, 155, 180, 0.2); color: #8b9bb4; border: 1px solid #8b9bb4; }
+
+        .news-title {
+            font-size: 1.25em; font-weight: 700; line-height: 1.4; color: #fff;
+            text-decoration: none; display: block; margin-bottom: 10px;
+        }
+        .news-title:hover { color: var(--primary); text-shadow: 0 0 8px rgba(0, 243, 255, 0.4); }
+
+        .news-original {
+            font-size: 0.85em; color: var(--text-dim); margin-top: auto;
+            padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1);
+            font-style: italic; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .news-original a { color: var(--text-dim); text-decoration: none; }
+        .news-original a:hover { color: var(--primary); }
+
+        #loading {
+            grid-column: 1 / -1; text-align: center; font-family: 'Orbitron', sans-serif;
+            color: var(--primary); font-size: 1.5em; padding: 50px; animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2em; }
+            .filter-buttons { justify-content: flex-start; overflow-x: auto; padding-bottom: 5px; }
+            .refresh-btn { float: none; width: 100%; margin-top: 10px; }
+        }
     </style>
 </head>
 <body>
 
-<header>
-    <h1>🤖 AI News Tracker</h1>
-    <p>Știri generate și agregate automat</p>
-</header>
-
-<nav>
-    <button class="tab-link active" onclick="openTab(event, 'Acasa')">🏠 Acasă</button>
-    <button class="tab-link" onclick="openTab(event, 'Tehnologie')">💻 Tehnologie</button>
-    <button class="tab-link" onclick="openTab(event, 'Economie')">📈 Economie</button>
-    <button class="tab-link" onclick="openTab(event, 'Politica')">⚖️ Politică și Război</button>
-    <!-- NOUL BUTON OSINT -->
-    <button class="tab-link" onclick="openTab(event, 'OSINTLive')">🎥 OSINT Live</button>
-</nav>
-
 <div class="container">
+    <header>
+        <h1>AI NEXUS</h1>
+        <div class="subtitle">GLOBAL INTELLIGENCE FEED // RO-TRANSLATED</div>
+    </header>
 
-    <!-- Tab Acasa -->
-    <div id="Acasa" class="tab-content active">
-        <h2>Bine ai venit!</h2>
-        <p>Selectează o categorie din meniu pentru a vedea știrile generate de AI.</p>
-        <div class="loading">Se încarcă ultimele noutăți...</div>
-    </div>
-
-    <!-- Tab Tehnologie -->
-    <div id="Tehnologie" class="tab-content">
-        <h2>📰 Știri din Tehnologie</h2>
-        <div class="loading">Se încarcă articolele...</div>
-    </div>
-
-    <!-- Tab Economie -->
-    <div id="Economie" class="tab-content">
-        <h2>📰 Știri din Economie</h2>
-        <div class="loading">Se încarcă articolele...</div>
-    </div>
-
-    <!-- Tab Politică -->
-    <div id="Politica" class="tab-content">
-        <h2>📰 Politică și Război</h2>
-        <div class="loading">Se încarcă analizele...</div>
-    </div>
-
-    <!-- NOUL TAB OSINT LIVE (Cod Complet Integrat) -->
-    <div id="OSINTLive" class="tab-content">
-        <h2>🌍 Monitorizare Conflict & OSINT</h2>
+    <div class="controls-area">
+        <button class="refresh-btn" onclick="fetchNews()">⚡ Reîncarcă Datele</button>
+        <div style="clear:both; margin-bottom:15px;"></div>
         
-        <div class="osint-warning">
-            ⚠️ Avertisment: Conținutul de mai jos poate include imagini șocante din zonele de conflict. Sursele sunt externe și necenzurate.
-        </div>
-
-        <div class="osint-grid">
-            <!-- Coloana 1: Twitter Feed -->
-            <div class="osint-col">
-                <h3>🐦 Feed OSINT (Twitter/X)</h3>
-                <p style="font-size: 0.9em; color: #666; margin-bottom: 15px;">Actualizare automată de la surse verificate (WarMonitors, DefMon3, etc.)</p>
-                
-                <a class="twitter-timeline" data-height="550" data-theme="light" data-chrome="noheader nofooter" 
-                   href="https://twitter.com/i/lists/1598324832848322560">
-                   Se încarcă feed-ul...
-                </a> 
-                <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
-                
-                <a href="https://twitter.com/i/lists/1598324832848322560" target="_blank" style="text-decoration: none; margin-top: 15px; display:block;">
-                    <button class="osint-btn btn-x">Deschide Lista Completă pe X &rarr;</button>
-                </a>
-            </div>
-
-            <!-- Coloana 2: Linkuri Directe & Hărți -->
-            <div class="osint-col">
-                <h3>📺 Surse Video & Hărți</h3>
-                
-                <h4>Canale Telegram (Footage Brut)</h4>
-                <p style="font-size: 0.85em; color: #666; margin-bottom: 10px;">Click pentru a deschide direct în aplicația Telegram:</p>
-                
-                <a href="https://t.me/warmonitors" target="_blank" class="osint-btn btn-tg">✈️ WarMonitors (Global)</a>
-                <a href="https://t.me/defmon3" target="_blank" class="osint-btn btn-tg">🛡️ DefMon3 (Defense Monitor)</a>
-                <a href="https://t.me/rybar" target="_blank" class="osint-btn btn-tg">🇷🇺 Rybar (Frontline)</a>
-                <a href="https://t.me/DmitrySteshin" target="_blank" class="osint-btn btn-tg">🎥 Dmitry Steshin (War Correspondent)</a>
-
-                <h4>🗺️ Hărți Interactive</h4>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                    <a href="https://liveuamap.com/" target="_blank" class="osint-btn btn-map-ua" style="text-align:center;">🇺🇦 LiveUAmap</a>
-                    <a href="https://iswmap.org/" target="_blank" class="osint-btn btn-map-isw" style="text-align:center;">🇺🇸 ISW Map</a>
-                </div>
-
-                <h4>📺 YouTube Live</h4>
-                <iframe width="100%" height="200" src="https://www.youtube.com/embed/live_stream?channel=UCYfdidRxbB8Qhf0Nx7ioOYw" 
-                        title="Live News" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-                <p style="font-size: 0.75em; text-align: center; color: #666; margin-top: 5px;">Stream: News on Ukraine (Verificați disponibilitatea)</p>
-            </div>
+        <input type="text" id="searchInput" class="search-box" placeholder="🔍 Caută în știri (ex: 'Nvidia', 'Robot', 'Lege')..." onkeyup="filterNews()">
+        
+        <div class="filter-buttons">
+            <button class="filter-btn active" onclick="setFilter('all', this)">Toate</button>
+            <button class="filter-btn" onclick="setFilter('research', this)">🔬 Research</button>
+            <button class="filter-btn" onclick="setFilter('business', this)">💼 Business</button>
+            <button class="filter-btn" onclick="setFilter('hardware', this)">🤖 Hardware</button>
+            <button class="filter-btn" onclick="setFilter('security', this)">🛡️ Security</button>
         </div>
     </div>
-    <!-- SFÂRȘIT TAB OSINT -->
-
+    
+    <div id="news-container">
+        <div id="loading">INITIALIZING SYSTEM... <br><span style="font-size:0.5em; color:var(--text-dim)">Se preiau și se traduc datele...</span></div>
+    </div>
 </div>
 
 <script>
-    function openTab(evt, tabName) {
-        var i, tabcontent, tablinks;
+    const feeds = [
+        { url: 'https://huggingface.co/papers/rss', name: 'Hugging Face' },
+        { url: 'https://arxiv.org/rss/cs.AI', name: 'arXiv AI' },
+        { url: 'https://techcrunch.com/category/artificial-intelligence/feed/', name: 'TechCrunch' },
+        { url: 'https://www.theverge.com/rss/ai/index.xml', name: 'The Verge' },
+        { url: 'https://www.technologyreview.com/feed/', name: 'MIT Tech' },
+        { url: 'https://venturebeat.com/category/ai/feed/', name: 'VentureBeat' },
+        { url: 'https://www.wired.com/feed/category/artificial-intelligence/latest/rss', name: 'Wired' }
+    ];
+
+    let allNewsData = []; // Stocăm datele aici pentru filtrare locală
+    let currentFilter = 'all';
+
+    // Detectare categorie bazată pe cuvinte cheie
+    function categorizeNews(title) {
+        const t = title.toLowerCase();
+        if (t.includes('model') || t.includes('research') || t.includes('study') || t.includes('paper') || t.includes('learning') || t.includes('algorithm')) return 'research';
+        if (t.includes('stock') || t.includes('market') || t.includes('billion') || t.includes('company') || t.includes('ceo') || t.includes('invest') || t.includes('ipo')) return 'business';
+        if (t.includes('chip') || t.includes('gpu') || t.includes('nvidia') || t.includes('hardware') || t.includes('robot') || t.includes('device') || t.includes('processor')) return 'hardware';
+        if (t.includes('security') || t.includes('hack') || t.includes('risk') || t.includes('ban') || t.includes('regulation') || t.includes('safety') || t.includes('threat')) return 'security';
+        return 'general';
+    }
+
+    function getCategoryBadge(cat) {
+        const map = {
+            'research': '<span class="category-badge cat-research">🔬 Research</span>',
+            'business': '<span class="category-badge cat-business">💼 Business</span>',
+            'hardware': '<span class="category-badge cat-hardware">🤖 Hardware</span>',
+            'security': '<span class="category-badge cat-security">🛡️ Security</span>',
+            'general': '<span class="category-badge cat-general">📰 General</span>'
+        };
+        return map[cat] || map['general'];
+    }
+
+    async function translateText(text) {
+        if (!text || text.length < 5) return text;
+        try {
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|ro`;
+            const response = await fetch(url);
+            const data = await response.json();
+            return (data.responseData && data.responseData.translatedText) ? data.responseData.translatedText : text;
+        } catch (e) { return text; }
+    }
+
+    async function fetchNews() {
+        const container = document.getElementById('news-container');
+        container.innerHTML = '<div id="loading">⚡ SE CONECTEAZĂ LA NODURI...</div>';
+        allNewsData = []; // Reset
+
+        const fetchFeed = async (feed) => {
+            try {
+                const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`);
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    return data.items.slice(0, 8).map(item => ({
+                        title: item.title,
+                        link: item.link,
+                        date: item.pubDate,
+                        source: feed.name,
+                        category: categorizeNews(item.title) // Categorizare imediată
+                    }));
+                }
+                return [];
+            } catch (e) { return []; }
+        };
+
+        const results = await Promise.all(feeds.map(f => fetchFeed(f)));
+        results.forEach(items => allNewsData = allNewsData.concat(items));
+        allNewsData.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        // Traducem doar primele 25 pentru viteza
+        const toProcess = allNewsData.slice(0, 25);
         
-        // Ascunde toate tab-urile
-        tabcontent = document.getElementsByClassName("tab-content");
-        for (i = 0; i < tabcontent.length; i++) {
-            tabcontent[i].style.display = "none";
-            tabcontent[i].classList.remove("active");
-        }
-        
-        // Scoate clasa 'active' de pe toate butoanele
-        tablinks = document.getElementsByClassName("tab-link");
-        for (i = 0; i < tablinks.length; i++) {
-            tablinks[i].className = tablinks[i].className.replace(" active", "");
-        }
-        
-        // Afișează tab-ul curent și adaugă clasa 'active'
-        document.getElementById(tabName).style.display = "block";
-        document.getElementById(tabName).classList.add("active");
-        if (evt) {
-            evt.currentTarget.className += " active";
+        container.innerHTML = '';
+        if(toProcess.length === 0) { container.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#ff4444">EROARE SISTEM</div>'; return; }
+
+        for (const item of toProcess) {
+            const transTitle = await translateText(item.title);
+            const dateStr = new Date(item.date).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', hour: '2-digit', minute:'2-digit' });
+            
+            const card = document.createElement('div');
+            card.className = 'news-card';
+            card.setAttribute('data-category', item.category);
+            card.setAttribute('data-title', transTitle.toLowerCase()); // Pentru căutare
+            
+            card.innerHTML = `
+                <div class="news-header">
+                    <span class="news-source">${item.source}</span>
+                    <span class="news-date">${dateStr}</span>
+                </div>
+                ${getCategoryBadge(item.category)}
+                <a href="${item.link}" target="_blank" class="news-title">${transTitle}</a>
+                <div class="news-original">Original: <a href="${item.link}" target="_blank">${item.title}</a></div>
+            `;
+            container.appendChild(card);
         }
     }
+
+    // Funcții de Filtrare
+    function setFilter(cat, btn) {
+        currentFilter = cat;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterNews();
+    }
+
+    function filterNews() {
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const cards = document.querySelectorAll('.news-card');
+
+        cards.forEach(card => {
+            const cat = card.getAttribute('data-category');
+            const title = card.getAttribute('data-title');
+            
+            const matchesCat = (currentFilter === 'all' || cat === currentFilter || (currentFilter === 'research' && cat === 'general')); // General merge la toate
+            const matchesSearch = title.includes(search);
+
+            if (matchesCat && matchesSearch) {
+                card.classList.remove('hidden');
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+    }
+
+    fetchNews();
 </script>
 
 </body>
