@@ -137,10 +137,11 @@
         
         // Generare filtre dinamice
         const filterContainer = document.getElementById('filterContainer');
-        filterContainer.innerHTML = '<button class="tag-btn active" onclick="setTag(\'all\', this)">Toate</button>';<button class="tab-link" onclick="openTab(event, 'OSINTLive')">🎥 OSINT Live</button>   
+        filterContainer.innerHTML = '<button class="tag-btn active" onclick="setTag(\'all\', this)">Toate</button>'; 
         const categories = currentMode === 'tech' ? ['Hardware', 'Research', 'Business AI'] : ['Ucraina/Rusia', 'Taiwan/China', 'Orient Mijlociu', 'Economie', 'Politică Globală'];
         categories.forEach(cat => {
             filterContainer.innerHTML += `<button class="tag-btn" onclick="setTag('${cat}', this)">${cat}</button>`;
+            <button class="tab-link" onclick="openTab(event, 'OSINTLive')">🎥 OSINT Live</button>  
         });
 
         const fetchFeed = async (feed) => {
